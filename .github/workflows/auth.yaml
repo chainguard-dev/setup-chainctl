@@ -4,15 +4,21 @@ on:
   push:
     branches:
       - 'main'
-  pull_request_target:
+  pull_request:
     branches:
       - 'main'
 
 permissions: {}
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     name: Test with auth
+    # Fork and Dependabot PRs get no OIDC token, so the job skips there.
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
     runs-on: ubuntu-latest
 
     permissions:
